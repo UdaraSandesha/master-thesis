@@ -1,0 +1,52 @@
+[Event "Test Open 2024"]
+[Site "Prague CZE"]
+[Date "2024.03.01"]
+[Round "1"]
+[White "Doe J"]
+[Black "Roe R"]
+[Result "1/2-1/2"]
+[EventDate "2024.03.01"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3
+O-O 9. h3 Nb8 10. d4 Nbd7 11. Nbd2 Bb7 12. Bc2 Re8 13. Nf1 Bf8 14. Ng3 g6 15. a4
+c5 16. d5 c4 17. Bg5 h6 1/2-1/2
+
+[Event "Test Open 2024"]
+[Site "Prague CZE"]
+[Date "2024.03.02"]
+[Round "2"]
+[White "Roe,Richard"]
+[Black "Smith,Anna"]
+[Result "1/2-1/2"]
+[WhiteElo "2600"]
+[ECO "D58"]
+[WhiteFideId "1000002"]
+[TimeControl "90+30"]
+[EventDate "2024.03.01"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. cxd5
+Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 11. Rc1 Be6 12. Qa4 c5 13. Qa3 Rc8 14. Bb5 a6
+15. dxc5 bxc5 16. O-O Qb7 17. Ba4 Nd7 18. Bxd7 Qxd7 19. Rfd1 Rc7 20. Ne5 Qe8 21.
+Nd3 c4 22. Nf4 Rb7 23. b3 a5 24. Nxe6 Qxe6 25. bxc4 dxc4 1/2-1/2
+
+[Event "Test Open 2024"]
+[Site "Prague CZE"]
+[Date "2024.03.04"]
+[Round "4"]
+[White "Forfeit,A"]
+[Black "Doe,John"]
+[Result "0-1"]
+[EventDate "2024.03.01"]
+
+0-1
+
+[Event "Kasparov Simul 2024"]
+[Site "Prague CZE"]
+[Date "2024.03.08"]
+[Round "?"]
+[White "Kasparov,G"]
+[Black "Visitor,A"]
+[Result "1-0"]
+[EventDate "2024.03.08"]
+
+1. e4 c5 2. Nf3 d6 1-0

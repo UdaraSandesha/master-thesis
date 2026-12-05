@@ -11,7 +11,9 @@ where they exist.
 | 2020, 2021 | skipped: online rapid Olympiads | |
 
 `docs/analysis.md` is a review of the first version of the pipeline and `docs/changes.md`
-lists what was changed after it.
+lists what was changed after it. A second set of games from all tournaments in the TWIC
+weekly issues (2012–2026) is built by `reference_pipeline.py`; see
+[Reference data](#reference-data-twic-weekly-issues) and `docs/step1_reference_data.md`.
 
 ## Setup
 
@@ -64,7 +66,7 @@ the files into `data/raw/twic/` with the names listed in `TWIC_FILES`.
 ## Tests
 
 ```bash
-pytest -q tests                                          # parsing, clocks, matches, matching
+pytest -q tests                                          # parsing, clocks, matches, matching, reference data
 TEST_DATABASE_URL=postgresql://chess:chess@localhost:5432/chess_test pytest -q tests   # + database load and export
 ```
 
@@ -159,6 +161,56 @@ The PGNs record the **remaining clock time after each move** (`%clk`), not times
 In 2018 the broadcast of rounds 1–4 covers only the top 32 tables, so the clock data of
 that year is not a random sample.
 
+## Reference data (TWIC weekly issues)
+
+A second set of games, from all tournaments in The Week in Chess weekly issues, for opening
+statistics, head-to-head records and the comparison of team and individual events. It is
+built by its own script and lives in its own tables, so the Olympiad pipeline's
+`load --rebuild` does not touch it. Details and numbers: `docs/step1_reference_data.md`.
+
+```bash
+python reference_pipeline.py download   # issues 920 to the latest into data/raw/twic_weekly (~1 GB, about 2.5 h: 2 s pause per file)
+python reference_pipeline.py load       # builds ref_issues, ref_games, ref_duplicates and prints the report (~8 min)
+python reference_pipeline.py report     # the report again; --markdown for Markdown tables
+```
+
+`download` reads the issue list from the TWIC archive pages, fetches
+`https://theweekinchess.com/zips/twic{n}g.zip` for every issue not already in
+`data/raw/twic_weekly/`, and writes `data/raw/manifest_twic_weekly.json` (issue, date, URL,
+size, SHA-256, fetch time; kept in git like `manifest.json`). `--from-issue`/`--to-issue`
+limit it, `--force` re-downloads. `load` always refills the three tables from the raw files
+and the Olympiad tables; `load --rebuild` also drops and recreates them, and `--jobs N` sets
+the number of parsing processes.
+
+**Only issues 920 (June 2012) onwards** have a PGN file on the TWIC site. There are no
+reference games before the 2010 Olympiad and only two months before the 2012 Olympiad.
+Older issues can be added by hand: save `twic{n}g.zip` or `twic{n}.pgn` into
+`data/raw/twic_weekly/`, run `download` (it records the file in the manifest as `manual`)
+and then `load`. If TWIC ever blocks the script, the ZIPs can be saved from the archive page
+(`https://theweekinchess.com/twic`, column "PGN") the same way.
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `ref_issues` | weekly issue | issue, issue_date, file, sha256, n_games, n_kept |
+| `ref_games` | game, after copies are removed | issue, game_no, date, event, site, round, players, FIDE ids, ratings, result, eco, n_plies, first40, pgn, event classification, Olympiad link |
+| `ref_duplicates` | copy that was left out | issue, game_no, kept_ref_game_id, rule |
+
+Columns that need a word of explanation:
+
+| Column | Meaning |
+|---|---|
+| `ref_games.issue`, `game_no` | The stable key: issue number and position in that issue's file. `ref_game_id` changes on every load. |
+| `ref_games.date` | Game date; empty when the file gives only part of it (`2014.??.??`). `event_date` is the tournament's start date. |
+| `ref_games.first40` | The first 40 half-moves in SAN, separated by spaces. |
+| `ref_games.event_type` | `individual`/`team` and `classical`/`rapid`/`blitz`/`other`, for example `individual classical`. Set per event from the name, the `TimeControl`/`EventType` tags and the schedule (rounds per day); tiebreak games in classical events (the same players twice on one day) are `rapid`. `class_rule` says which rule decided. |
+| `ref_games.online`, `simul`, `blindfold`, `variant` | Played on a server; simultaneous exhibition; blindfold; Chess960 or a set-up start position. |
+| `ref_games.classical_individual` | Individual event, classical time, over the board, no simul, no blindfold, standard chess: the reference set for the opening statistics and head-to-head records. |
+| `ref_games.is_olympiad`, `olympiad_*` | The game is one of the Olympiad games in `games`, with its stable key (year, section, round, match_no, board). |
+| `ref_games.n_copies`, `first_issue` | How many copies of the game the issues hold, and the first issue it appeared in. `ref_duplicates.rule` says why a copy was left out (`exact`, `prefix`, `result_only`, `no_moves`, `exact_relabelled`). |
+
+In the current build: 3,641,833 games from issues 920–1673, of which 1,457,494 are in the
+reference set (`classical_individual`), and 50,680 are flagged as Olympiad games.
+
 ## Example queries
 
 ```sql
@@ -194,4 +246,5 @@ WHERE finish_rank = 4;
 ## Sources
 
 * The Week in Chess, Olympiad game files: https://theweekinchess.com
+* The Week in Chess, weekly issues 920 onwards: https://theweekinchess.com/twic
 * Lichess broadcasts (open API, PGN export per tour): https://lichess.org/broadcast
